@@ -1,89 +1,59 @@
-# Omarchy
+# Oligarchy — standalone Arch desktop
 
-Omarchy is a beautiful, fun & agentic Linux distribution by DHH.
+A minimal x86-64 Hyprland desktop for **an existing Arch Linux installation**, derived from Omarchy under the MIT license. It does not install a distribution, modify the bootloader, change the kernel, or use Omarchy repositories, packages, migration scripts, or shell APIs.
 
-Read more at [omarchy.org](https://omarchy.org).
+## Install
 
-## The Omarchy Manual
+Review the package lists, the installer, and the pinned Folio PKGBUILD before running anything. Start from a fully updated Arch installation with working graphics and networking. Run as your normal user with sudo access, preferably from a local TTY.
 
-The manual lives in [`manual/`](manual/), which is its authoritative source.
+```bash
+./install.sh
+```
 
-- [Welcome to Omarchy!](manual/01-welcome-to-omarchy.md)
+This performs a full Arch upgrade and installs the listed packages. Brave Origin and LocalSend are installed via the AUR; if no AUR helper exists, the installer offers to build each from its reviewed PKGBUILD. Folio is built from its independently published, pinned source using the included package recipe; its theme path is redirected to the Oligarchy profile and Dropbox, Tailscale and transcoding plugins are removed. No Omarchy installation is needed. The Git commit pins the source but does not replace reviewing the code. Review and update this pin deliberately.
 
-**Installing**
+The installer backs up replaced configuration files, sets Brave Origin as the default browser, Folio for directories, Papers for PDFs, and Kitty for XDG terminal launches. Firefox is also installed. Existing packages and dotfiles outside the managed profile are not automatically removed: uninstalling packages on an already configured system could break unrelated workflows.
 
-- [Installing Omarchy](manual/02-getting-started.md)
-- [Supported Hardware & Virtual Machines](manual/03-omarchy-on.md)
-- [Dual Boot with Windows](manual/04-dual-boot-install.md)
-- [Mac Support](manual/05-mac-support.md)
-- [Unattended Installs](manual/06-unattended-installs.md)
+Enable NetworkManager if it is your chosen network manager (`sudo systemctl enable --now NetworkManager`); do not run two competing network managers. Bluetooth and printing are enabled for next boot. **Graphical login and firewall** are available through the explicit local opt-in script:
 
-**The Desktop**
+```bash
+./install/enable-system.sh
+```
 
-- [Coming From Mac or Windows](manual/07-coming-from-mac-or-windows.md)
-- [Windows & Workspaces](manual/08-navigation.md)
-- [The Top Bar](manual/09-the-top-bar.md)
-- [Hotkeys](manual/10-hotkeys.md)
-- [Clipboard](manual/11-unified-clipboard-history.md)
-- [Notifications & Notices](manual/12-notices.md)
-- [Reminders](manual/13-reminders.md)
-- [Screenshots & Recording](manual/14-screenshots-recording.md)
-- [Text Extraction & Dictation](manual/15-text-extraction-dictation.md)
-- [Toggles, Idle & the Screensaver](manual/16-toggles-idle-screensaver.md)
+This preserves an enabled display manager rather than taking over its service. Otherwise it configures greetd/ReGreet on next boot. Review firewall rules before enabling UFW, especially SSH and LocalSend access. No boot splash or bootloader changes are made. Log out and choose Hyprland (current Lua-config version).
 
-**Apps**
+## Included
 
-- [Installing and Removing Software](manual/17-other-packages.md)
-- [Browsers](manual/18-browsers.md)
-- [Web Apps](manual/19-web-apps.md)
-- [Desktop Apps](manual/20-guis.md)
-- [Filling Out and Signing PDFs](manual/21-filling-out-pdfs.md)
-- [Commercial Apps & Services](manual/22-commercial-apps-services.md)
-- [Gaming](manual/23-gaming.md)
-- [Windows VM](manual/24-windows-vm.md)
+Brave Origin, Firefox, Kitty, Folio, Neovim, LibreOffice, Papers, LocalSend, GNOME Disk Utility, CUPS, Git, Btop, Fastfetch, Bat, Eza, Fd, Fzf, Ripgrep, Zoxide, SMB/NFS/MTP, basic screenshots and UFW. Qt, audio, portals, authentication, keyring and necessary build dependencies remain. The installer intentionally does not auto-install proprietary GPU drivers or remove existing driver/firmware packages; for Intel/AMD/NVIDIA and specialized laptops, follow Arch's hardware guidance. The existing OS owns its boot, hardware and disk setup.
 
-**Terminal & Development**
+## Desktop
 
-- [Terminal](manual/25-terminal.md)
-- [Prompt](manual/26-prompt.md)
-- [Shell Tools](manual/27-shell-tools.md)
-- [Shell Functions](manual/28-shell-functions.md)
-- [Terminal Apps](manual/29-tuis.md)
-- [Neovim](manual/30-neovim.md)
-- [Development Tools](manual/31-development-tools.md)
-- [AI Agents](manual/32-ai.md)
-- [The omarchy Command](manual/33-omarchy-cli.md)
+The Quickshell process contains only a fixed status bar: app menu, workspace buttons, clock, system tray, audio state, network and Bluetooth access, battery and power. It has no plugin loader, AI, weather, dock or remote service. Standard independently maintained Hyprland/Arch tools handle lock and idle (hyprlock/hypridle), privileged dialogs (hyprpolkitagent), notifications and volume/brightness OSD (mako), application launcher, clipboard picker and power menus (rofi), audio controls (pavucontrol), Wi-Fi (NetworkManager/nmtui), and Bluetooth (Blueman). These retain the functions without duplicating implementations inside QML.
 
-**Hardware**
+| Key | Action |
+|---|---|
+| Super + Enter | Kitty |
+| Super + E | Folio |
+| Super + B / Super + Shift + B | Default browser / Firefox |
+| Super + Space | Application launcher |
+| Super + V | Clipboard history |
+| Super + L | Lock |
+| Super + Shift + S / Print | Region / full screenshot |
+| Super + Shift + T | Theme chooser |
+| Super + Escape | Power menu |
+| Super + 1–0 | Workspaces |
+| Super + Shift + 1–0 | Move window |
+| Super + arrows | Focus |
+| Super + Q | Close window |
 
-- [Monitors](manual/34-monitors.md)
-- [Keyboard, Mouse, Trackpad](manual/35-keyboard-mouse-trackpad.md)
-- [Networking](manual/36-networking.md)
-- [Power, Sleep & Hibernation](manual/37-system-sleep.md)
-- [Hardware Authentication](manual/38-hardware-authentication.md)
+Run `~/.local/bin/oligarchy-theme tokyo-night` or select a palette with the keybinding. Palette generation coordinates Quickshell, Kitty, Hyprland borders and Folio. Existing upstream theme palettes are retained; videos, intros, sound and image-picker assets are not. Set a static image with `~/.local/bin/oligarchy-wallpaper /path/to/image`. The no-image fallback is a solid background. Locale/keyboard layout can be edited in Hyprland's user config (default US).
 
-**Making It Yours**
+## Validation and limitations
 
-- [Themes](manual/39-themes.md)
-- [Backgrounds](manual/40-backgrounds.md)
-- [Fonts](manual/41-fonts.md)
-- [Branding](manual/42-branding.md)
-- [Making Your Own Theme](manual/43-making-your-own-theme.md)
-- [Configuration Files (Dotfiles)](manual/44-dotfiles.md)
-- [Common Tweaks](manual/45-common-tweaks.md)
-- [Shell Plugins](manual/46-shell-plugins.md)
+Run `bash test/check.sh` for script syntax and actual palette generation tests. With a matching Quickshell installation, the test also invokes qmllint if installed. This draft must be tested on a disposable, real x86-64 Arch + Hyprland installation before merging: verify all package builds, the Folio chooser and theme watcher, Brave desktop ID, graphical login/logout, monitor scaling, battery/volume/network controls, lock/sleep/resume, screenshots and clipboard. No graphical or full installation test was possible in the editing environment.
 
-**Keeping It Safe**
-
-- [Updates](manual/47-updates.md)
-- [System Snapshots](manual/48-system-snapshots.md)
-- [Security](manual/49-security.md)
-
-**Help**
-
-- [Troubleshooting](manual/50-troubleshooting.md)
-- [FAQ](manual/51-faq.md)
+The old ISO-specific scripts, app configs, migration pipeline, third-party shell plugin framework and manuals were removed from the branch. Full history and the original branch remain available. No existing system is automatically migrated.
 
 ## License
 
-Omarchy is released under the [MIT License](https://opensource.org/licenses/MIT).
+See [LICENSE](LICENSE). Upstream Omarchy code and theme palettes retain their original MIT attribution; Folio retains its own MIT license in its package.

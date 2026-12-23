@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+state=${XDG_STATE_HOME:-$HOME/.local/state}/oligarchy
+mkdir -p "$state"
+case "${1:-}" in
+  --restore) [[ -r $state/wallpaper ]] && read -r image < "$state/wallpaper" || image= ;;
+  '') echo "Usage: oligarchy-wallpaper /path/to/image"; exit 2 ;;
+  *) image=$(realpath -- "$1"); [[ -f $image ]] || exit 1; printf '%s\n' "$image" > "$state/wallpaper" ;;
+esac
+# Stop only the wallpaper process started by this script.
+if [[ -r $state/swaybg.pid ]]; then
+  read -r pid < "$state/swaybg.pid"
+  if [[ $pid =~ ^[0-9]+$ && $(cat "/proc/$pid/comm" 2>/dev/null || true) == swaybg ]]; then kill "$pid" || true; fi
+fi
+if [[ -n $image && -r $image ]]; then swaybg -m fill -i "$image" >/dev/null 2>&1 &
+else swaybg -c '#16161a' >/dev/null 2>&1 & fi
+printf '%s\n' "$!" > "$state/swaybg.pid"
