@@ -20,6 +20,41 @@ done
 if bin/oligarchy-theme '../bad' 2>/dev/null; then exit 1; fi
 if bin/oligarchy-theme nonexistent 2>/dev/null; then exit 1; fi
 echo 'Shell syntax and all palette generation tests passed.'
+# Run the real launcher against isolated stub commands, not installed browsers.
+mock="$tmp/browser-mocks"
+mkdir -p "$mock"
+cat > "$mock/brave-origin" <<'STUB'
+#!/bin/bash
+[[ $# == 1 ]] || exit 2
+printf '%s\n' "$1"
+STUB
+cat > "$mock/pacman" <<'STUB'
+#!/bin/bash
+exit 1
+STUB
+cat > "$mock/notify-send" <<'STUB'
+#!/bin/bash
+exit 0
+STUB
+cat > "$mock/firefox" <<'STUB'
+#!/bin/bash
+echo 'Unexpected Firefox launch' >&2
+exit 99
+STUB
+chmod +x "$mock/"*
+[[ $(PATH="$mock" bin/oligarchy-browser --incognito) == --incognito ]]
+for url in https://youtube.com https://music.youtube.com https://chatgpt.com https://instagram.com https://web.whatsapp.com/; do
+  [[ $(PATH="$mock" bin/oligarchy-browser "--app=$url") == "--app=$url" ]]
+done
+rm "$mock/brave-origin"
+rc=0
+PATH="$mock" bin/oligarchy-browser --app=https://youtube.com || rc=$?
+[[ $rc == 1 ]]
+rc=0
+PATH="$mock" bin/oligarchy-browser --not-supported || rc=$?
+[[ $rc == 2 ]]
+echo 'Mocked Brave Origin app/private launch and missing-browser tests passed.'
+
 if command -v luac >/dev/null; then luac -p config/hypr/hyprland.lua; fi
 if command -v lua >/dev/null; then lua test/keybinds.lua
 elif command -v luatex >/dev/null; then luatex --luaonly test/keybinds.lua

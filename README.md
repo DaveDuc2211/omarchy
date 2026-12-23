@@ -37,6 +37,11 @@ The Quickshell process contains only a fixed status bar: app menu, workspace but
 | Super + Shift + Enter / Super + B | Default browser (Brave Origin) |
 | Super + Shift + B | Brave Origin private window |
 | Super + Ctrl + B | Firefox |
+| Super + Shift + Y | YouTube app window |
+| Super + Shift + Alt + Y | YouTube Music app window |
+| Super + Shift + A | ChatGPT app window |
+| Super + Shift + I | Instagram app window |
+| Super + Shift + W | WhatsApp Web app window |
 | Super + Shift + D / M / P | Vesktop / Fooyin / Steam (optional, if installed) |
 | Super + Space / V / L | Launcher / clipboard history / lock |
 | Super + P / Super + Alt + P | Region / full screenshot to clipboard only |
@@ -58,11 +63,13 @@ The Quickshell process contains only a fixed status bar: app menu, workspace but
 
 External monitor controls use `ddcutil` and require supported DDC/CI hardware, access to the I²C devices, and monitor-specific VCP codes. The presets target the display selected by ddcutil by default and the low preset requests 0% brightness. Media shortcuts use `playerctl` and require an MPRIS-capable player. Vesktop, Fooyin and Steam are not installed by the minimal profile; their shortcuts notify when the app is missing.
 
+The web shortcuts open Brave Origin in Chromium app mode (no additional web-app framework or UWSM required). Window rules float Steam (1010×600 main window), center LocalSend (400×200) and screen-sharing/GTK portal dialogs (700×450), put Fooyin in the scratchpad (800×475), set MPV fullscreen, and keep MPV, Fooyin and the selected Brave web apps opaque. YouTube and Instagram windows opened in the scratchpad are right-aligned (800×1412); the requested height may be too tall for smaller monitors or high scaling. Static rules apply at window creation, not when moving existing windows. Check actual app classes with `hyprctl clients` if a rule does not match; package variants and title changes can affect rule matching. MPV and other optional apps are not newly installed.
+
 Run `~/.local/bin/oligarchy-theme tokyo-night` or select a palette with the keybinding. Palette generation coordinates Quickshell, Kitty, Hyprland borders and Folio. Existing upstream theme palettes are retained; videos, intros, sound and image-picker assets are not. Set a static image with `~/.local/bin/oligarchy-wallpaper /path/to/image`. The no-image fallback is a solid background. Locale/keyboard layout can be edited in Hyprland's user config (default US).
 
 ## Validation and limitations
 
-Run `bash test/check.sh` for script syntax and actual palette generation tests. With a matching Quickshell installation, the test also invokes qmllint if installed. This draft must be tested on a disposable, real x86-64 Arch + Hyprland installation before merging: verify all package builds, the Folio chooser and theme watcher, Brave desktop ID, graphical login/logout, monitor scaling, battery/volume/network controls, lock/sleep/resume, screenshots and clipboard. No graphical or full installation test was possible in the editing environment.
+Run `bash test/check.sh` for script syntax, actual palette generation, mocked browser launches and (with Lua installed) binding and window rule registration tests. With a matching Quickshell installation, the test also invokes qmllint if installed. This draft must be tested on a disposable, real x86-64 Arch + Hyprland installation before merging: verify all package builds, the Folio chooser and theme watcher, Brave desktop ID, graphical login/logout, monitor scaling, battery/volume/network controls, lock/sleep/resume, screenshots and clipboard. No graphical or full installation test was possible in the editing environment.
 
 The old ISO-specific scripts, app configs, migration pipeline, third-party shell plugin framework and manuals were removed from the branch. Full history and the original branch remain available. No existing system is automatically migrated.
 

@@ -1,21 +1,25 @@
 #!/bin/bash
 set -euo pipefail
-if [[ ${1:-} == --incognito ]]; then
+mode=${1:-}
+if [[ $mode == --incognito || $mode == --app=https://* ]]; then
+  [[ $# == 1 ]] || exit 2
   # Brave Origin has different launcher names across package variants.
   for browser in brave-origin brave-browser-origin brave-origin-stable brave-origin-browser; do
-    if command -v "$browser" >/dev/null; then exec "$browser" --incognito; fi
+    if command -v "$browser" >/dev/null; then exec "$browser" "$mode"; fi
   done
   # Resolve the executable shipped by the installed Origin package, not regular Brave.
   for package in brave-origin-bin brave-origin; do
     while IFS= read -r browser; do
       if [[ $browser == /usr/bin/* && -f $browser && -x $browser && ${browser##*/} == *brave* ]]; then
-        exec "$browser" --incognito
+        exec "$browser" "$mode"
       fi
     done < <(pacman -Qlq "$package" 2>/dev/null || :)
   done
-  notify-send 'Brave Origin' 'Private launcher unavailable; no browser was opened.'
+  notify-send 'Brave Origin' 'App/private launcher unavailable; no browser was opened.'
   exit 1
 fi
+# Do not silently drop unsupported flags or fall back to another browser.
+[[ $# == 0 ]] || exit 2
 id=$(xdg-mime query default x-scheme-handler/https)
 for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/share/applications; do
   if [[ -f $dir/$id && $id != */* ]]; then exec gio launch "$dir/$id"; fi
