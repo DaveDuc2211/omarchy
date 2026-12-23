@@ -1,13 +1,28 @@
 #!/bin/bash
 set -euo pipefail
-dir="$(xdg-user-dir PICTURES)/Screenshots"
-mkdir -p "$dir"
-file="$dir/$(date +%Y-%m-%d_%H-%M-%S-%N).png"
-if [[ ${1:-} == --full ]]; then grim "$file"
-else
-  region=$(slurp) || exit 0
-  [[ -n $region ]] || exit 0
-  grim -g "$region" "$file"
-fi
-wl-copy --type image/png < "$file"
-notify-send Screenshot "Saved to $file"
+case "${1:-}" in
+  --clipboard|--clipboard-full)
+    if [[ $1 == --clipboard ]]; then
+      region=$(slurp -d) || exit 0
+      [[ -n $region ]] || exit 0
+    fi
+    file=$(mktemp)
+    trap 'rm -f -- "$file"' EXIT
+    if [[ $1 == --clipboard ]]; then grim -g "$region" "$file"; else grim "$file"; fi
+    wl-copy --type image/png < "$file"
+    ;;
+  ""|--full)
+    dir="$(xdg-user-dir PICTURES)/Screenshots"
+    mkdir -p "$dir"
+    file="$dir/$(date +%Y-%m-%d_%H-%M-%S-%N).png"
+    if [[ ${1:-} == --full ]]; then grim "$file"
+    else
+      region=$(slurp) || exit 0
+      [[ -n $region ]] || exit 0
+      grim -g "$region" "$file"
+    fi
+    wl-copy --type image/png < "$file"
+    notify-send Screenshot "Saved to $file"
+    ;;
+  *) exit 2 ;;
+esac

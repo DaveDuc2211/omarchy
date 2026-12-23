@@ -21,4 +21,7 @@ if bin/oligarchy-theme '../bad' 2>/dev/null; then exit 1; fi
 if bin/oligarchy-theme nonexistent 2>/dev/null; then exit 1; fi
 echo 'Shell syntax and all palette generation tests passed.'
 if command -v luac >/dev/null; then luac -p config/hypr/hyprland.lua; fi
+if command -v lua >/dev/null; then lua test/keybinds.lua
+elif command -v luatex >/dev/null; then luatex --luaonly test/keybinds.lua
+else echo 'Lua interpreter unavailable; skipping mock keybinding test.'; fi
 if command -v qmllint >/dev/null && command -v quickshell >/dev/null; then qmllint shell/shell.qml; fi

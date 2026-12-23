@@ -2,7 +2,7 @@
 local home = os.getenv("HOME")
 local config = os.getenv("XDG_CONFIG_HOME") or home .. "/.config"
 local bin = home .. "/.local/bin/"
-local function run(command) return hl.dsp.exec_cmd(command) end
+local function exec(command) return hl.dsp.exec_cmd(command) end
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 hl.config({
   general = { gaps_in = 5, gaps_out = 8, border_size = 2, layout = "dwindle" },
@@ -23,34 +23,85 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
   hl.exec_cmd(string.format("%q", bin .. "oligarchy-wallpaper") .. " --restore")
 end)
-local function bind(key, cmd) hl.bind(key, run(cmd)) end
-bind("SUPER + Return", "kitty")
-bind("SUPER + E", "folio")
-bind("SUPER + B", string.format("%q", bin .. "oligarchy-browser"))
-bind("SUPER + SHIFT + B", "firefox")
+local TERMINAL = "kitty"
+local FILEMANAGER = "folio"
+local BROWSER = string.format("%q", bin .. "oligarchy-browser")
+local SCREENSHOT = string.format("%q", bin .. "oligarchy-screenshot")
+local OSD = string.format("%q", bin .. "oligarchy-osd")
+local function bind(key, command, options)
+  if options then hl.bind(key, exec(command), options) else hl.bind(key, exec(command)) end
+end
+local function optional(key, app)
+  bind(key, "if command -v " .. app .. " >/dev/null; then exec " .. app ..
+    "; else notify-send 'Application not installed' '" .. app .. "'; fi")
+end
+
+-- External monitor DDC/CI controls (hardware-dependent).
+bind("SUPER + ALT + Page_Up", "ddcutil setvcp 10 100; ddcutil setvcp 16 54; ddcutil setvcp 18 51; ddcutil setvcp 1a 50")
+bind("SUPER + ALT + Page_Down", "ddcutil setvcp 10 0; ddcutil setvcp 16 14; ddcutil setvcp 18 11; ddcutil setvcp 1a 10")
+bind("SUPER + Page_Up", "ddcutil setvcp 10 + 10")
+bind("SUPER + Page_Down", "ddcutil setvcp 10 - 10")
+
+-- Applications and desktop utilities.
+bind("SUPER + RETURN", TERMINAL)
+optional("SUPER + SHIFT + D", "vesktop")
+bind("SUPER + SHIFT + F", FILEMANAGER)
+bind("SUPER + SHIFT + RETURN", BROWSER)
+bind("SUPER + SHIFT + B", BROWSER .. " --incognito")
+optional("SUPER + SHIFT + M", "fooyin")
+optional("SUPER + SHIFT + P", "steam")
+bind("SUPER + E", FILEMANAGER)
+bind("SUPER + B", BROWSER)
+bind("SUPER + CTRL + B", "firefox")
 bind("SUPER + SPACE", "rofi -show drun")
 bind("SUPER + V", 'cliphist list | rofi -dmenu -i -p Clipboard | cliphist decode | wl-copy')
 bind("SUPER + L", "hyprlock")
-bind("SUPER + SHIFT + S", string.format("%q", bin .. "oligarchy-screenshot"))
-bind("Print", string.format("%q", bin .. "oligarchy-screenshot") .. " --full")
 bind("SUPER + Escape", string.format("%q", bin .. "oligarchy-power"))
 bind("SUPER + SHIFT + T", string.format("%q", bin .. "oligarchy-theme") .. " --choose")
+
+-- Window management.
+hl.bind("SUPER + ALT + W", hl.dsp.window.kill())
+hl.bind("SUPER + DELETE", hl.dsp.window.close())
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + F", hl.dsp.window.fullscreen())
-hl.bind("SUPER + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 for _, dir in ipairs({"left", "right", "up", "down"}) do
   hl.bind("SUPER + " .. dir, hl.dsp.focus({ direction = dir }))
+  hl.bind("SUPER + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
 end
 for n = 1, 10 do
   local key = tostring(n % 10)
   hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = n }))
   hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = n }))
 end
-local keys = {
-  XF86AudioRaiseVolume = "volume up", XF86AudioLowerVolume = "volume down",
-  XF86AudioMute = "volume mute", XF86AudioMicMute = "volume mic",
-  XF86MonBrightnessUp = "brightness up", XF86MonBrightnessDown = "brightness down"
-}
-for key, action in pairs(keys) do
-  hl.bind(key, run(string.format("%q", bin .. "oligarchy-osd") .. " " .. action), { locked = true, repeating = action:find("mute") == nil and action:find("mic") == nil })
-end
+hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Volume and brightness, retaining on-screen notifications.
+local repeat_locked = { locked = true, repeating = true }
+local locked = { locked = true }
+bind("XF86AudioRaiseVolume", OSD .. " volume up", repeat_locked)
+bind("XF86AudioLowerVolume", OSD .. " volume down", repeat_locked)
+bind("XF86AudioMute", OSD .. " volume mute", locked)
+bind("XF86AudioMicMute", OSD .. " volume mic", locked)
+bind("XF86MonBrightnessUp", OSD .. " brightness up", repeat_locked)
+bind("XF86MonBrightnessDown", OSD .. " brightness down", repeat_locked)
+bind("XF86AudioNext", "playerctl next", locked)
+bind("XF86AudioPause", "playerctl play-pause", locked)
+bind("XF86AudioPlay", "playerctl play-pause", locked)
+bind("XF86AudioPrev", "playerctl previous", locked)
+bind("CONTROL + ALT + RIGHT", "playerctl next", locked)
+bind("CONTROL + ALT + SPACE", "playerctl play-pause", locked)
+bind("CONTROL + ALT + LEFT", "playerctl previous", locked)
+bind("CONTROL + ALT + UP", OSD .. " volume up", repeat_locked)
+bind("CONTROL + ALT + DOWN", OSD .. " volume down", repeat_locked)
+
+-- Clipboard-only screenshots; Print shortcuts still save screenshots.
+bind("SUPER + P", SCREENSHOT .. " --clipboard")
+bind("SUPER + ALT + P", SCREENSHOT .. " --clipboard-full")
+bind("Print", SCREENSHOT .. " --full")
+bind("SUPER + Print", SCREENSHOT)

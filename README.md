@@ -33,18 +33,30 @@ The Quickshell process contains only a fixed status bar: app menu, workspace but
 | Key | Action |
 |---|---|
 | Super + Enter | Kitty |
-| Super + E | Folio |
-| Super + B / Super + Shift + B | Default browser / Firefox |
-| Super + Space | Application launcher |
-| Super + V | Clipboard history |
-| Super + L | Lock |
-| Super + Shift + S / Print | Region / full screenshot |
-| Super + Shift + T | Theme chooser |
-| Super + Escape | Power menu |
-| Super + 1–0 | Workspaces |
-| Super + Shift + 1–0 | Move window |
-| Super + arrows | Focus |
-| Super + Q | Close window |
+| Super + Shift + F / Super + E | Folio |
+| Super + Shift + Enter / Super + B | Default browser (Brave Origin) |
+| Super + Shift + B | Brave Origin private window |
+| Super + Ctrl + B | Firefox |
+| Super + Shift + D / M / P | Vesktop / Fooyin / Steam (optional, if installed) |
+| Super + Space / V / L | Launcher / clipboard history / lock |
+| Super + P / Super + Alt + P | Region / full screenshot to clipboard only |
+| Super + Print / Print | Region / full screenshot to file and clipboard |
+| Super + Shift + T / Super + Escape | Theme chooser / power menu |
+| Super + 1–0 / Super + Shift + 1–0 | Switch workspace / move window to workspace |
+| Super + arrows / Super + Shift + arrows | Focus / move window |
+| Super + S / Super + Shift + S | Toggle scratchpad / move window to scratchpad |
+| Super + mouse wheel | Cycle existing workspaces |
+| Super + left/right mouse drag | Move/resize window |
+| Super + Delete / Super + Q | Close window |
+| Super + Alt + W | Force kill window (unsaved work may be lost) |
+| Super + T / Super + F | Toggle floating / fullscreen |
+| Super + Page Up/Down | External monitor brightness +/−10 |
+| Super + Alt + Page Up/Down | User-defined DDC/CI monitor color and brightness presets |
+| Multimedia keys | Volume, mute, mic mute, laptop brightness, media playback |
+| Ctrl + Alt + Left/Right/Space | Previous/next track, play/pause |
+| Ctrl + Alt + Up/Down | Volume +/−5% |
+
+External monitor controls use `ddcutil` and require supported DDC/CI hardware, access to the I²C devices, and monitor-specific VCP codes. The presets target the display selected by ddcutil by default and the low preset requests 0% brightness. Media shortcuts use `playerctl` and require an MPRIS-capable player. Vesktop, Fooyin and Steam are not installed by the minimal profile; their shortcuts notify when the app is missing.
 
 Run `~/.local/bin/oligarchy-theme tokyo-night` or select a palette with the keybinding. Palette generation coordinates Quickshell, Kitty, Hyprland borders and Folio. Existing upstream theme palettes are retained; videos, intros, sound and image-picker assets are not. Set a static image with `~/.local/bin/oligarchy-wallpaper /path/to/image`. The no-image fallback is a solid background. Locale/keyboard layout can be edited in Hyprland's user config (default US).
 

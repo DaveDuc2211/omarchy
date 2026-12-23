@@ -5,8 +5,8 @@ case "${1:-}:${2:-}" in
   volume:down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
   volume:mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
   volume:mic) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
-  brightness:up) brightnessctl set 5%+ ;;
-  brightness:down) brightnessctl set 5%- ;;
+  brightness:up) brightnessctl -e4 -n2 set 5%+ ;;
+  brightness:down) brightnessctl -e4 -n2 set 5%- ;;
   *) exit 2 ;;
 esac
 if [[ $1 == volume ]]; then

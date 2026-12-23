@@ -23,6 +23,8 @@ upower
 power-profiles-daemon
 pavucontrol
 brightnessctl
+ddcutil
+playerctl
 mako
 libnotify
 rofi
