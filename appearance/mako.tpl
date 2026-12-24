@@ -1,0 +1,16 @@
+font=JetBrainsMono Nerd Font 10
+background-color={{ background }}
+text-color={{ foreground }}
+border-color={{ border }}
+border-size=2
+border-radius=0
+padding=12
+margin=5
+width=360
+height=140
+max-icon-size=32
+anchor=top-right
+default-timeout=5000
+max-visible=4
+[urgency=critical]
+border-color={{ red }}

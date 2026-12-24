@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+config=${XDG_CONFIG_HOME:-$HOME/.config}/rofi/oligarchy.rasi
+options=()
+if [[ -f $config ]]; then options=(-no-config -theme "$config" -icon-theme Oligarchy); fi
+exec rofi "${options[@]}" "$@"

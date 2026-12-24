@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+# One instance of this profile per user. Do not terminate unrelated shells.
+profile=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/oligarchy
+exec flock --nonblock --no-fork "${XDG_RUNTIME_DIR:?}/oligarchy-shell.lock" quickshell -p "$profile"

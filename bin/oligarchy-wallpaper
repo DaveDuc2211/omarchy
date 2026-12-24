@@ -1,17 +1,38 @@
 #!/bin/bash
 set -euo pipefail
-state=${XDG_STATE_HOME:-$HOME/.local/state}/oligarchy
-mkdir -p "$state"
-case "${1:-}" in
-  --restore) [[ -r $state/wallpaper ]] && read -r image < "$state/wallpaper" || image= ;;
-  '') echo "Usage: oligarchy-wallpaper /path/to/image"; exit 2 ;;
-  *) image=$(realpath -- "$1"); [[ -f $image ]] || exit 1; printf '%s\n' "$image" > "$state/wallpaper" ;;
-esac
-# Stop only the wallpaper process started by this script.
+state=$HOME/.local/state/oligarchy
+current=$state/current
+mkdir -p "$state/wallpapers"
+if [[ ${1:-} != --restore ]]; then
+  read -r theme < "$current/theme.name"
+  [[ $theme =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
+  case "${1:-}" in
+    --default) rm -f -- "$state/wallpapers/$theme" ;;
+    --next)
+      dir=${XDG_DATA_HOME:-$HOME/.local/share}/oligarchy/themes/$theme/backgrounds
+      shopt -s nullglob
+      files=("$dir"/*.{jpg,jpeg,png,webp})
+      (( ${#files[@]} )) || exit 1
+      mapfile -d '' -t files < <(printf '%s\0' "${files[@]}" | LC_ALL=C sort -z)
+      next=0
+      for i in "${!files[@]}"; do
+        if [[ ${files[i]} -ef $current/background ]]; then next=$(( (i+1) % ${#files[@]} )); break; fi
+      done
+      printf '%s\n' "${files[next]}" > "$state/wallpapers/$theme" ;;
+    '') echo 'Usage: oligarchy-wallpaper PATH | --next | --default' >&2; exit 2 ;;
+    *) image=$(realpath -- "$1"); [[ -f $image && -r $image ]] || exit 1
+       printf '%s\n' "$image" > "$state/wallpapers/$theme" ;;
+  esac
+  exec "$(dirname -- "$0")/oligarchy-theme" "$theme"
+fi
+# Stop only our tracked wallpaper process.
 if [[ -r $state/swaybg.pid ]]; then
   read -r pid < "$state/swaybg.pid"
   if [[ $pid =~ ^[0-9]+$ && $(cat "/proc/$pid/comm" 2>/dev/null || true) == swaybg ]]; then kill "$pid" || true; fi
 fi
-if [[ -n $image && -r $image ]]; then swaybg -m fill -i "$image" >/dev/null 2>&1 &
-else swaybg -c '#16161a' >/dev/null 2>&1 & fi
+if [[ -r $current/background ]]; then
+  swaybg -m fill -i "$current/background" >/dev/null 2>&1 &
+else
+  swaybg -c "$(cat "$current/background.color" 2>/dev/null || echo '#1a1b26')" >/dev/null 2>&1 &
+fi
 printf '%s\n' "$!" > "$state/swaybg.pid"

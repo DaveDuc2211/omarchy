@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-choice=$(printf '%s\n' Lock Suspend Logout Reboot Shutdown | rofi -dmenu -p Power) || exit 0
+choice=$(printf '%s\n' Lock Suspend Logout Reboot Shutdown | "$(dirname "$0")/oligarchy-menu" -dmenu -p Power) || exit 0
 case "$choice" in
   Lock) hyprlock ;;
   Suspend) systemctl suspend ;;
   Logout|Reboot|Shutdown)
-    [[ $(printf 'Cancel\nConfirm\n' | rofi -dmenu -p "$choice?") == Confirm ]] || exit 0
+    [[ $(printf 'Cancel\nConfirm\n' | "$(dirname "$0")/oligarchy-menu" -dmenu -p "$choice?") == Confirm ]] || exit 0
     case "$choice" in
       Logout) hyprctl dispatch 'hl.dsp.exit()' ;;
       Reboot) systemctl reboot ;;

@@ -11,8 +11,19 @@ case "${1:-}:${2:-}" in
 esac
 if [[ $1 == volume ]]; then
   target=@DEFAULT_AUDIO_SINK@
-  [[ $2 != mic ]] || target=@DEFAULT_AUDIO_SOURCE@
-  notify-send -a OSD -h string:x-canonical-private-synchronous:volume -t 1500 Volume "$(wpctl get-volume "$target")"
+  icon=''
+  if [[ $2 == mic ]]; then target=@DEFAULT_AUDIO_SOURCE@; icon=''; fi
+  status=$(LC_ALL=C wpctl get-volume "$target")
+  value=$(LC_ALL=C awk '{printf "%.0f", $2 * 100}' <<< "$status")
+  if [[ $status == *MUTED* ]]; then
+    value=0
+    if [[ $2 == mic ]]; then icon=''; else icon='󰝟'; fi
+  fi
 else
-  notify-send -a OSD -h string:x-canonical-private-synchronous:brightness -t 1500 Brightness "$(brightnessctl -m | cut -d, -f4)"
+  icon='󰃠'
+  value=$(brightnessctl -m | cut -d, -f4 | tr -d '%')
 fi
+[[ $value =~ ^[0-9]+$ ]] || exit 1
+profile=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/oligarchy
+timeout 2s quickshell ipc -p "$profile" call -- osd show "$icon" "$value" >/dev/null 2>&1 ||
+  notify-send -a OSD -h "string:x-canonical-private-synchronous:$1" -t 1200 "$icon  $value%"
