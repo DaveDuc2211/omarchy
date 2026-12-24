@@ -103,3 +103,4 @@ for my $manifest (collect_firstparty($first_party_dir)) {
   my $relative = substr($manifest, length($first_party_dir) + 1);
   emit_manifest('firstparty', $manifest) if $allowed{$relative};
 }
+

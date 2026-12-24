@@ -667,7 +667,7 @@ Panel {
     if (scanWifi === undefined) scanWifi = false
     startDetailsRead()
     if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; omarchy-region"]
+      dnsProc.command = ["bash", "-c", root.dnsCommand("")]
       dnsProc.running = true
     }
     if (!bandProc.running) {

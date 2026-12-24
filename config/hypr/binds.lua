@@ -90,3 +90,4 @@ bind("SUPER + P", 'grim -g "$(slurp -d)" - | wl-copy')
 bind("SUPER + ALT + P", "grim - | wl-copy")
 bind("Print", "grim")
 bind("SUPER + Print", 'grim -g "$(slurp -d)"')
+

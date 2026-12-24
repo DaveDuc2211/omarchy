@@ -479,3 +479,4 @@ Item {
     if (!deferStartupScans) startDeferredScans()
   }
 }
+
