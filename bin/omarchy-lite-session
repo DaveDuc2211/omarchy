@@ -1,0 +1,10 @@
+#!/bin/bash
+# omarchy:summary=Start the Oligarchy Lite desktop on existing Arch
+# omarchy:hidden=true
+set -euo pipefail
+export OMARCHY_PATH=/usr/share/omarchy
+export PATH="$OMARCHY_PATH/bin:$PATH"
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+unset OMARCHY_TINY OMARCHY_TINY_BATTERY
+trap 'systemctl --user stop oligarchy-lite-sleep-lock.service || true' EXIT
+Hyprland --config "$HOME/.config/hypr/hyprland.lua"

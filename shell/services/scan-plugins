@@ -84,21 +84,22 @@ sub collect_firstparty {
   return sort @found;
 }
 
+# Oligarchy Lite loads only its approved native plugins. Keep implementation
+# files available for shared QML imports, but do not discover extra manifests.
+my %allowed = map { $_ => 1 } qw(
+  background/manifest.json bar/manifest.json
+  bar/widgets/Indicators.manifest.json bar/widgets/Tray.manifest.json
+  bar/widgets/Workspaces.manifest.json bar/widgets/Spacer.manifest.json
+  clipboard/manifest.json image-picker/manifest.json
+  lock/manifest.json menu/manifest.json notifications/manifest.json
+  osd/manifest.json polkit/manifest.json
+  panels/audio/manifest.json panels/bluetooth/manifest.json
+  panels/clock/manifest.json panels/monitor/manifest.json
+  panels/network/manifest.json panels/power/manifest.json panels/wifiqr/manifest.json
+  services/battery/manifest.json services/idle/manifest.json
+  services/media/manifest.json services/nightlight/manifest.json
+);
 for my $manifest (collect_firstparty($first_party_dir)) {
-  emit_manifest('firstparty', $manifest);
-}
-
-if (defined $third_party_dir && length $third_party_dir && -d $third_party_dir) {
-  (my $dir = $third_party_dir) =~ s{/+$}{};
-  if (opendir my $dh, $dir) {
-    my @entries = sort grep { $_ ne '.' && $_ ne '..' } readdir $dh;
-    closedir $dh;
-    for my $entry (@entries) {
-      next if substr($entry, 0, 1) eq '.';
-      my $sub = "$dir/$entry";
-      next unless -d $sub;
-      my $manifest = "$sub/manifest.json";
-      emit_manifest('thirdparty', $manifest) if -f $manifest;
-    }
-  }
+  my $relative = substr($manifest, length($first_party_dir) + 1);
+  emit_manifest('firstparty', $manifest) if $allowed{$relative};
 }

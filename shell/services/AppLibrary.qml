@@ -18,6 +18,7 @@ Item {
 
   property var configuredHiddenEntryIds: ({})
   property var desktopHiddenEntryIds: ({})
+  property var absoluteLauncherIcons: ({})
   // Desktop id -> X-Omarchy-Dock-Click, which Quickshell doesn't parse.
   property var dockClickModes: ({})
 
@@ -83,6 +84,16 @@ Item {
     startDeferredScans()
     var values = DesktopEntries.applications.values || []
     return AppSearch.sortedEntries(values, query, function(entry) { return root.isHiddenEntry(entry) })
+  }
+
+  function launcherIconSource(icon) {
+    return AppSearch.launcherIconSource(icon, root.absoluteLauncherIcons, function(name) {
+      var path = root.iconIndex && Object.prototype.hasOwnProperty.call(root.iconIndex, name) ? root.iconIndex[name] : ""
+      return path ? Util.fileUrl(path) : ""
+    }, function(name) {
+      // check=true returns an empty string when the icon does not exist.
+      return Quickshell.iconPath(name, true)
+    })
   }
 
   function iconSource(icon) {
@@ -197,14 +208,20 @@ Item {
   function loadDesktopEntryScan(rawText) {
     var hidden = ({})
     var dockClicks = ({})
+    var absoluteIcons = ({})
     var lines = String(rawText || "").split(/\n/)
     for (var i = 0; i < lines.length; i++) {
       var fields = lines[i].split("\t")
       var id = root.normalizeDesktopId(fields[fields.length - 1])
+      if (fields[0] === "icon-file" && fields.length === 2) {
+        absoluteIcons[fields[1]] = Util.fileUrl(fields[1])
+        continue
+      }
       if (id.length === 0) continue
       if (fields[0] === "hidden") hidden[id] = true
       else if (fields[0] === "dock-click") dockClicks[id] = fields[1]
     }
+    root.absoluteLauncherIcons = absoluteIcons
     root.desktopHiddenEntryIds = hidden
     root.dockClickModes = dockClicks
     root.appsChanged()
@@ -231,10 +248,10 @@ Item {
       'for d in "${xdg_dirs[@]}"; do [[ -n $d ]] && dirs+=("$d/icons"); done;',
       '{',
       '  for base in "${dirs[@]}"; do',
-      '    [[ -d $base ]] && find "$base" \\( \\( -path "*/apps/*" -o -path "*/devices/*" \\) \\( -name "*.svg" -o -name "*.png" \\) -o \\( -path "*/mimetypes/*" -name "application-x-executable.png" \\) \\) 2>/dev/null;',
+      '    [[ -d $base ]] && find "$base" -xtype f \\( \\( -path "*/apps/*" -o -path "*/devices/*" \\) \\( -name "*.svg" -o -name "*.png" \\) -o \\( -path "*/mimetypes/*" -name "application-x-executable.png" \\) \\) 2>/dev/null;',
       '    echo;',
       '  done;',
-      '  find /usr/share/pixmaps -maxdepth 1 \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null;',
+      '  find /usr/share/pixmaps -maxdepth 1 -xtype f \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null;',
       '} | awk \'',
       '!length { dir++; next }',
       '{',
@@ -337,6 +354,7 @@ Item {
     // newly found icons appear without rebuilding the list.
     onExited: {
       root.iconIndex = root.pendingIconIndex
+      root.appsChanged()
       if (root.iconRescanQueued) {
         root.iconRescanQueued = false
         running = true

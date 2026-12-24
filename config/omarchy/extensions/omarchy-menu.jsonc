@@ -1,5 +1,5 @@
 {
-  // Extend the Quickshell Omarchy menu with JSONC.
+  // Extend the Quickshell desktop menu with JSONC.
   //
   // IDs are object keys. The parent is inferred from the dotted id, so
   // "personal.notes" appears under "personal", and "personal" appears on the
@@ -25,7 +25,4 @@
   // provider can only reference row sources the shell already defines (the
   // providers map in Menu.qml). Static submenus only need dotted ids.
   //
-  // Example: replace the default About action by reusing the same id. Existing
-  // fields are kept unless overridden.
-  // "system.about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
 }

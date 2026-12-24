@@ -101,18 +101,11 @@ hl.animation({ leaf = "monitorAdded", enabled = false })
 -- at most, instead of Hyprland's first frames ("The handoff to the desktop" in
 -- docs/boot-splash.md). A running Hyprland an update reloads can predate the
 -- option.
-if hl.get_config("misc.startup_hold_layer") ~= nil then
-  local hold_layer = (o and o.boot_locked and o.boot_locked())
-    and "overlay:omarchy-splash"
-    or "overlay:omarchy-background"
-  hl.config({ misc = { startup_hold_layer = hold_layer } })
-end
+
 
 -- Nor does Hyprland's own cursor show over that frame or the cover: none until
 -- the client under the pointer sets one or the pointer moves.
-if hl.get_config("cursor.hide_at_startup") ~= nil then
-  hl.config({ cursor = { hide_at_startup = true } })
-end
+
 
 hl.config({
   dwindle = {

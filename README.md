@@ -1,3 +1,9 @@
+# Oligarchy Lite
+
+Native Omarchy desktop, simplified for everyday use on an existing x86-64 Arch Linux installation. **Use [the Lite installation and live-test guide](docs/oligarchy-lite.md), not the upstream ISO instructions below.** This branch is experimental and needs a disposable Arch machine for live acceptance.
+
+---
+
 # Omarchy
 
 Omarchy is a beautiful, fun & agentic Linux distribution by DHH.

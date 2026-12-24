@@ -1,9 +1,13 @@
 #!/bin/bash
 
+set -o pipefail
+
 # Reads what the shell needs from desktop entries beyond what Quickshell
 # parses, one line per finding:
 #   hidden<TAB><id>
 #     the entry stays out of the launcher
+#   icon-file<TAB><absolute path>
+#     a readable absolute Icon=, verified before returning it to QML
 #   dock-click<TAB><mode><TAB><id>
 #     its X-Omarchy-Dock-Click: how a dock click on the running app answers,
 #     with a new window (new) or one on this workspace if any (workspace)
@@ -31,7 +35,7 @@ collect_dir() {
   done < <(find "$dir" -type f -name '*.desktop' -print0 2>/dev/null | sort -z)
 }
 
-collect_dir "$HOME/.local/share/applications"
+collect_dir "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 
 IFS=":" read -ra data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 for data_dir in "${data_dirs[@]}"; do
@@ -65,6 +69,7 @@ awk -v desktop_names="$desktop_names" '
     only_show_in = ""
     not_show_in = ""
     dock_click = ""
+    icon = ""
     if (ERRNO != "") nextfile
   }
 
@@ -87,6 +92,8 @@ awk -v desktop_names="$desktop_names" '
       only_show_in = value
     } else if (key == "NotShowIn") {
       not_show_in = value
+    } else if (key == "Icon") {
+      icon = value
     } else if (key == "X-Omarchy-Dock-Click") {
       dock_click = value
     }
@@ -98,6 +105,14 @@ awk -v desktop_names="$desktop_names" '
       if (not_show_in != "" && desktop_matches(not_show_in)) hidden = 1
       if (hidden) printf "hidden\t%s\n", id
       if (dock_click != "") printf "dock-click\t%s\t%s\n", dock_click, id
+      if (!hidden && substr(icon, 1, 1) == "/") printf "icon-file\t%s\n", icon
     }
   }
-' "${files[@]}" 3< <(printf '%s\n' "${ids[@]}")
+' "${files[@]}" 3< <(printf '%s\n' "${ids[@]}") |
+while IFS= read -r line; do
+  if [[ $line == $'icon-file\t'* ]]; then
+    icon=${line#*$'\t'}
+    [[ $icon != *$'\t'* && -f $icon && -r $icon ]] || continue
+  fi
+  printf '%s\n' "$line"
+done
