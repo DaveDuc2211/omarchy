@@ -71,7 +71,12 @@ run_batched() {
 # the other way around. A set cloned from a git repo holds whatever its author
 # pushed, so its symlinks, which point wherever they chose, are left out.
 declare -A selected=()
-for dir in "$BUILT_IN_SET" "$USER_SET"; do
+icon_sets=("$BUILT_IN_SET" "$USER_SET")
+if [[ -f $OMARCHY_PATH/.oligarchy-lite ]]; then
+  icon_sets=()
+  printf 'original\n' >"$CURRENT/icons.name"
+fi
+for dir in "${icon_sets[@]}"; do
   for icon in "$dir"/*.svg "$dir"/*.svg.tpl; do
     [[ -f $icon ]] || continue
     [[ -L $icon && -e $dir/.git ]] && continue
@@ -85,7 +90,9 @@ run_batched cp -t "$scratch/set" -- "${selected[@]}" || exit 1
 
 static_svgs=("$scratch/set"/*.svg)
 run_batched mv -t "$scratch/out" -- "${static_svgs[@]}" || exit 1
-omarchy-theme-set-templates --icons "$THEME" "$scratch/out" "$scratch/set"
+if (( ${#icon_sets[@]} > 0 )); then
+  omarchy-theme-set-templates --icons "$THEME" "$scratch/out" "$scratch/set"
+fi
 
 mkdir -p "$ICONS" "$LINKS"
 declare -A drawn=()

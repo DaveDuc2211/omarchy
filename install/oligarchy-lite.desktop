@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Oligarchy Lite
-Comment=Native Omarchy shell on Arch Linux
+Comment=Lightweight Hyprland desktop on Arch Linux
 Exec=/usr/share/omarchy/bin/omarchy-lite-session
 Type=Application
 DesktopNames=Hyprland

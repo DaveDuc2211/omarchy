@@ -37,7 +37,8 @@ The installer intentionally does not remove previously installed applications or
 - Open Super+Space, Apps, Appearance → Theme and Background, and select another theme. Confirm wallpaper, icons, terminal palette, borders and native bar change together.
 - Setup → Network, Volume, Bluetooth, Monitors must open the original panel. Check Wi-Fi association, volume/mute, Bluetooth pairing, monitor mode/scale and persistence after logout.
 - Super+Shift+Enter opens Brave Origin, Super+Shift+B its private window, Super+Ctrl+B Firefox, Super+Shift+F Folio, Super+Enter Kitty. Verify webapp shortcuts, workspace/window controls, clipboard, and screenshots. Optional Vesktop, Steam and fooyin shortcuts show a missing-app notification until you install those apps.
-- Super+Escape opens the native power menu. Lock/unlock with your local account password. Test suspend/resume and confirm it locks; verify logout and login. Do not rely on the lock until verified.
+- Super+Alt+Space opens the searchable list launcher (also available from Apps in the main menu). Check that installed applications with valid original icons appear and generic/iconless entries do not; installing or removing apps refreshes the list. The dock grid is disabled.
+- Super+Escape opens the native power menu without an About entry. Lock/unlock with your local account password. Test suspend/resume and confirm it locks; verify logout and login. Do not rely on the lock until verified.
 - Verify firewall: `sudo ufw status`; network: `systemctl status NetworkManager`; verify browser default with `xdg-mime query default x-scheme-handler/https`.
 - Check install/remove package, AUR and webapp actions. Do not remove essential desktop packages in the test.
 

@@ -121,6 +121,23 @@ function sortedEntries(values, query, hiddenCallback) {
   return rows
 }
 
+// Resolve the desktop entry's own icon, not an invented fallback. Absolute
+// paths must have been checked by the desktop-entry scanner; named icons
+// must resolve to an installed image. Generic placeholder names are excluded.
+function launcherIconSource(icon, absoluteIcons, indexedLookup, themeLookup) {
+  var name = String(icon || "").trim()
+  if (!name) return ""
+  if (name.indexOf("file://") === 0) {
+    try { name = decodeURIComponent(name.slice(7)) } catch (e) { return "" }
+  }
+  var basename = name.slice(name.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "")
+  if (/^(application-x-executable|application-default-icon|image-missing|unknown)(-symbolic)?$/i.test(basename)) return ""
+  if (name.charAt(0) === "/")
+    return Object.prototype.hasOwnProperty.call(absoluteIcons || {}, name) ? absoluteIcons[name] : ""
+  if (name.indexOf("/") !== -1 || name.indexOf(":") !== -1) return ""
+  return indexedLookup(name) || themeLookup(name) || ""
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     entryName: entryName,
@@ -129,6 +146,7 @@ if (typeof module !== "undefined") {
     entrySearchText: entrySearchText,
     entryAcronym: entryAcronym,
     fuzzyScore: fuzzyScore,
+    launcherIconSource: launcherIconSource,
     sortedEntries: sortedEntries
   }
 }

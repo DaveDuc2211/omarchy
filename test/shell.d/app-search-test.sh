@@ -74,4 +74,18 @@ assertEqual(acronymMatches[0], 'Google Contacts', 'short acronym matching still 
 
 const directMatches = search.sortedEntries(entries, 'obs').map(row => search.entryName(row.entry))
 assertEqual(directMatches[0], 'OBS Studio', 'direct app-name matching still works')
+// A missing Icon= is a hidden entry, not a generic launcher tile.
+const absoluteIcons = { '/home/test/Icon.png': 'file:///home/test/Icon.png' }
+const namedIcons = name => name === 'firefox' ? 'file:///usr/share/icons/firefox.png' : ''
+const themeIcons = name => name === 'kitty' ? 'image://icon/kitty' : ''
+for (const [icon, expected] of [
+  ['', ''], ['missing', ''], ['application-x-executable', ''],
+  ['application-x-executable-symbolic', ''], ['image-missing', ''],
+  ['/missing/icon.png', ''], ['/home/test/Icon.png', 'file:///home/test/Icon.png'],
+  ['file:///home/test/Icon.png', 'file:///home/test/Icon.png'],
+  ['firefox', 'file:///usr/share/icons/firefox.png'], ['kitty', 'image://icon/kitty']
+]) {
+  assertEqual(search.launcherIconSource(icon, absoluteIcons, namedIcons, themeIcons), expected, 'strict launcher icon: ' + icon)
+}
+
 JS

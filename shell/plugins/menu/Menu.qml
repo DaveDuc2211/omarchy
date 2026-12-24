@@ -417,6 +417,8 @@ Item {
       var entry = rows[j].entry
       var appId = String(entry.id || "")
       if (!appId) continue
+      var appIcon = root.appLibrary.launcherIconSource(entry.icon)
+      if (!appIcon) continue
       var subtext = root.appLibrary.entrySubtext(entry)
       var aliases = subtext ? [subtext] : []
       try {
@@ -427,7 +429,7 @@ Item {
         parent: "apps",
         kind: "app",
         icon: "",
-        appIcon: String(entry.icon || ""),
+        appIcon: appIcon,
         appId: appId,
         label: root.appLibrary.entryName(entry),
         title: "",
@@ -1781,14 +1783,14 @@ Item {
               Image {
                 id: appIconImage
                 visible: row.isApp
-                width: Style.font.iconLarge
-                height: Style.font.iconLarge
+                width: Style.space(28)
+                height: Style.space(28)
                 fillMode: Image.PreserveAspectFit
                 // Decode at physical pixels — a logical-size decode leaves
                 // PNG icons upscaled and blurry on HiDPI displays.
                 sourceSize.width: width * Screen.devicePixelRatio
                 sourceSize.height: height * Screen.devicePixelRatio
-                source: row.isApp && root.appLibrary ? root.appLibrary.iconSource(row.appIcon) : ""
+                source: row.isApp ? row.appIcon : ""
                 asynchronous: true
                 anchors.left: parent.left
                 anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8) + (Style.space(36) - width) / 2
