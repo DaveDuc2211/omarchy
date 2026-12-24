@@ -14,7 +14,7 @@ cd omarchy
 ./install.sh
 ```
 
-Review AUR PKGBUILDs before accepting installation. The local Folio package builds the pinned independent upstream source without cloud/transcode plugins. Brave Origin is required; Firefox is secondary. Kitty is the only terminal installed by this profile. Qtengine is attempted when available; the shell does not depend on it. If package resolution or compilation fails, stop and retain the output rather than skipping the failing package. The installer will not overwrite a non-Lite Omarchy installation.
+Review AUR PKGBUILDs before accepting installation. The local Folio package builds the pinned independent upstream source without cloud/transcode plugins. Brave Origin is required; Firefox is secondary. Kitty is the only terminal installed by this profile. Qtengine is attempted when available; the shell does not depend on it. The original fontconfig defaults and Kitty settings are installed with the native theme. If package resolution or compilation fails, stop and retain the output rather than skipping the failing package. The installer will not overwrite a non-Lite Omarchy installation.
 
 Choose yes for UFW and graphical login when prompted on a fresh machine. If another display manager is already installed, it remains untouched. If NetworkManager is not active, arrange for it to be the only active network manager before enabling it:
 
@@ -41,8 +41,8 @@ The installer intentionally does not remove previously installed applications or
 - Verify firewall: `sudo ufw status`; network: `systemctl status NetworkManager`; verify browser default with `xdg-mime query default x-scheme-handler/https`.
 - Check install/remove package, AUR and webapp actions. Do not remove essential desktop packages in the test.
 
-Backups of replaced user files are printed by `install/apply-profile.sh` under `~/.local/state/oligarchy-lite/backups/`. For a fully reversible test, restore the VM snapshot. For a configuration-only restore, from a TTY move the newly installed config directories aside and move the corresponding directories from the backup to `~/.config` (and `state/current` back to `~/.local/state/omarchy/current`). Package and service changes need separate reversal.
+Backups of replaced user files are printed by `install/apply-profile.sh` under `~/.local/state/oligarchy-lite/backups/`. For a fully reversible test, restore the VM snapshot. For a configuration-only restore, from a TTY move the newly installed config directories aside and move the corresponding directories from the backup to `~/.config` (and `state/current` back to `~/.local/state/omarchy/current`). Package and service changes need separate reversal. The fontconfig directory, font and old browser defaults are also backed up.
 
 ## Validation scope
 
-The profile's installer plan, Bash syntax, menu JSON and plugin allowlist can be checked on a non-Arch machine. Real pacman/AUR builds, Hyprland Lua dispatch, Quickshell/Wayland rendering, PAM authentication and hardware controls require an Arch test session; they are not established by static checks.
+The installer plan, Bash and Lua syntax, menu JSON and plugin allowlist were checked on Debian. Executing the actual binding/window-rule Lua against a recording API registered 83 unique bindings and nine rules; this does not prove that the real Hyprland dispatchers accept them. Real pacman/AUR builds, Hyprland Lua dispatch, Quickshell/Wayland rendering, PAM authentication and hardware controls require an Arch test session; they are not established by static checks.
