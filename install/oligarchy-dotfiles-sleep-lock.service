@@ -1,0 +1,13 @@
+[Unit]
+Description=Lock the personal desktop before sleep
+After=dbus.socket
+Requires=dbus.socket
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+Environment=OMARCHY_PATH=%h/.config/quickshell/oligarchy
+Environment=PATH=%h/.config/quickshell/oligarchy/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.config/quickshell/oligarchy/bin/omarchy-system-sleep-monitor
+Restart=always
+RestartSec=1

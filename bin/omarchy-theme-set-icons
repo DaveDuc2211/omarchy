@@ -142,3 +142,4 @@ if (( links_changed )); then
 fi
 
 printf '%s\t%s\n' "$draw_rev" "$links_rev" >"$CURRENT/icons.revision"
+

@@ -1,5 +1,5 @@
 hl.on("hyprland.start", function()
-  hl.exec_cmd("omarchy-system-session finalize; systemctl --user start oligarchy-lite-sleep-lock.service")
+  hl.exec_cmd("omarchy-system-session finalize; systemctl --user start oligarchy-dotfiles-sleep-lock.service")
   hl.exec_cmd("omarchy-launch-shell")
   hl.exec_cmd(o.launch("omarchy-hyprland-monitor-watch"))
   hl.exec_cmd("omarchy-theme-set-gnome")

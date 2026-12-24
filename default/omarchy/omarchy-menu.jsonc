@@ -61,3 +61,4 @@
   "update.packages": {"icon":"","label":"Packages","action":"kitty --class org.omarchy.terminal bash -c \"yay -Syu; read -r -p Press-Enter\""},
   "update.shell": {"icon":"󰍜","label":"Restart Shell","action":"omarchy-restart-shell"}
 }
+

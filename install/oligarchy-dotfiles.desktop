@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (Personal)
+Comment=User-local Hyprland desktop
+Exec=/usr/local/bin/oligarchy-dotfiles-session
+Type=Application
+DesktopNames=Hyprland

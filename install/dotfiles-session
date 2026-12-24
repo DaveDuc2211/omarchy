@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+(( EUID != 0 )) || exit 1
+export OMARCHY_PATH="$HOME/.config/quickshell/oligarchy"
+[[ -f $OMARCHY_PATH/.oligarchy-dotfiles ]] || { echo "Install the local desktop profile first." >&2; exit 1; }
+export PATH="$OMARCHY_PATH/bin:$PATH"
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+unset OMARCHY_TINY OMARCHY_TINY_BATTERY
+trap 'systemctl --user stop oligarchy-dotfiles-sleep-lock.service || true' EXIT
+Hyprland --config "$HOME/.config/hypr/hyprland.lua"
