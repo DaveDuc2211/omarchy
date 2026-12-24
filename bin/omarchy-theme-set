@@ -553,13 +553,7 @@ flock -u 9
 visible_theme_commands=(
   omarchy-theme-set-icons
   omarchy-restart-terminal
-  omarchy-theme-set-foot
-  omarchy-theme-set-tmux
   omarchy-restart-btop
-  omarchy-restart-opencode
-  omarchy-restart-helix
-  omarchy-theme-set-hunk
-  omarchy-theme-set-tiny
 )
 
 # Configs other apps read on their next refresh or launch: GTK, the browser
@@ -568,18 +562,6 @@ visible_theme_commands=(
 other_theme_commands=(
   omarchy-theme-set-gnome
   omarchy-theme-set-qt
-  omarchy-theme-set-pi
-  omarchy-theme-set-claude
-  omarchy-theme-set-hermes
-  omarchy-theme-set-t3code
-  omarchy-theme-set-herdr-app
-  omarchy-theme-set-browser
-  omarchy-theme-set-splash
-  omarchy-theme-set-vscode
-  omarchy-theme-set-obsidian
-  omarchy-theme-set-retroarch
-  omarchy-theme-set-keyboard
-  omarchy-theme-set-fcitx5
 )
 
 theme_still_current() {
@@ -657,6 +639,4 @@ if [[ $THEME_HEADLESS != "1" ]]; then
     apply_other_theme_commands detached </dev/null >/dev/null 2>/dev/null 9>&- &
   fi
 
-  # Mirror the theme to herdr machines. SSH can take a while, so this never holds up the theme change.
-  setsid omarchy-theme-set-herdr-machines >>"$HOME/.local/state/omarchy/theme-set-herdr-machines.log" 2>&1 </dev/null &
 fi

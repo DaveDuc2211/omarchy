@@ -1,0 +1,24 @@
+pkgname=folio
+pkgver=0.8.7.r37981b7
+pkgrel=1
+pkgdesc='Folio file manager, standalone Oligarchy build'
+arch=('x86_64')
+url='https://github.com/omacom/folio'
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'qt6-svg' 'glib2' 'fontconfig' 'zlib' 'gvfs' 'udisks2' 'hicolor-icon-theme' 'libarchive' 'xdg-utils' 'xdg-terminal-exec')
+makedepends=('git' 'cmake' 'pkgconf' 'wayland' )
+optdepends=('qt6-webengine: PDF previews' 'qt6-multimedia: media previews' 'ffmpegthumbnailer: video thumbnails')
+source=('folio::git+https://github.com/omacom/folio.git#commit=37981b7df7533a27fb2596ec1d3f57844891a3ae')
+sha256sums=('SKIP')
+prepare() {
+  cd "$srcdir/folio"
+  # Keep native theme integration, remove optional cloud/transcoding plugins.
+  rm -rf plugins/dropbox plugins/tailscale plugins/transcode
+}
+build() {
+  cmake -S "$srcdir/folio" -B "$srcdir/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+  cmake --build "$srcdir/build"
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

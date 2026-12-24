@@ -782,7 +782,7 @@ QtObject {
     if (watcherStarted || destroying) return
     watcherStarted = true
     deferredWatcherFallback.stop()
-    ensureUserDir()
+    // This profile deliberately does not watch or load third-party plugins.
   }
 
   function rescan() {

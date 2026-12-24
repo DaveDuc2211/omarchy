@@ -15,10 +15,15 @@ fzf_args=(
   --color 'pointer:red,marker:red'
 )
 
-pkg_names=$(yay -Qqe | fzf "${fzf_args[@]}")
+case "${1:-}" in
+  --aur) query=(-Qqem) ;;
+  "") query=(-Qqen) ;;
+  *) exit 2 ;;
+esac
+pkg_names=$(pacman "${query[@]}" | fzf "${fzf_args[@]}")
 
 if [[ -n $pkg_names ]]; then
   # Convert newline-separated selections to space-separated for yay
-  echo "$pkg_names" | tr '\n' ' ' | xargs sudo pacman -Rns --noconfirm
+  echo "$pkg_names" | tr '\n' ' ' | xargs -r sudo pacman -Rns
   omarchy-show-done $?
 fi

@@ -3,8 +3,8 @@
 -- Omarchy's bootstrap keeps path setup out of this user config.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
--- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
--- omarchy_default_bindings = false
+-- Disable all Omarchy default bindings. Add your own in hypr/binds.lua.
+omarchy_default_bindings = false
 --
 -- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
@@ -21,7 +21,8 @@ require("default.hypr.omarchy")
 -- ~/.config/hypr files.
 require("hypr.monitors")
 require("hypr.input")
-require("hypr.bindings")
+require("hypr.binds")
+require("hypr.windows")
 require("hypr.looknfeel")
 require("hypr.autostart")
 

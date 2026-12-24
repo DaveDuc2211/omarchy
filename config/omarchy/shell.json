@@ -1,7 +1,7 @@
 {
   "version": 1,
   "idle": {
-    "screensaver": 150,
+    "screensaver": 0,
     "lock": 300
   },
   "bar": {
@@ -18,7 +18,12 @@
       ],
       "centerBegin": [
         {
-          "id": "omarchy.indicators"
+          "id": "omarchy.indicators",
+          "items": [
+            "NightLight",
+            "Dnd",
+            "StayAwake"
+          ]
         }
       ],
       "center": [
@@ -29,35 +34,13 @@
           "verticalFormat": "HH\n\u2014\nmm"
         }
       ],
-      "centerEnd": [
-        {
-          "id": "omarchy.elsewhen"
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "omarchy.system-update"
-        }
-      ],
+      "centerEnd": [],
       "right": [
         {
           "id": "omarchy.tray"
         },
         {
-          "id": "omarchy.camera"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "omarchy.agents"
-        },
-        {
           "id": "omarchy.bluetooth"
-        },
-        {
-          "id": "omarchy.mv7plus"
         },
         {
           "id": "omarchy.audio"
@@ -79,14 +62,11 @@
     "background": "auto",
     "pinned": [
       "folio",
-      "omarchy-browser",
-      "omarchy-terminal",
-      "omarchy-agent",
-      "omacalc",
-      "omawrite",
-      "cliamp",
-      "Game Vibes"
-    ]
+      "brave-origin",
+      "firefox",
+      "kitty"
+    ],
+    "visibility": "off"
   },
   "plugins": []
 }
